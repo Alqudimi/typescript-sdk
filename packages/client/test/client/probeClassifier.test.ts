@@ -270,6 +270,17 @@ describe('row: network outage → typed connect error (Node)', () => {
         const verdict = classify({ kind: 'network-error', error: new TypeError('fetch failed') }, { environment: 'node' });
         expect(verdict.kind).toBe('error');
     });
+
+    test('preserves the network failure as the standard Error.cause', () => {
+        const cause = Object.assign(new TypeError('fetch failed'), { code: 'ENOTFOUND' });
+        const verdict = classify({ kind: 'network-error', error: cause });
+
+        expect(verdict.kind).toBe('error');
+        if (verdict.kind === 'error') {
+            expect(verdict.error.cause).toBe(cause);
+            expect((verdict.error as SdkError).data).toBeUndefined();
+        }
+    });
 });
 
 describe('row: timeout — transport-aware verdict', () => {
